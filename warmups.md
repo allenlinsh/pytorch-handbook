@@ -2,6 +2,38 @@
 
 Choose the exercise and open the question you just tried. Each answer walks through that example by hand.
 
+## Exercise 00a
+
+<details>
+<summary>Starter · Which readings come from column 1?</summary>
+
+Column 1 contains 250 and 125 milliseconds. In seconds those are 0.25 and 0.125. Keeping one column for each of two rows gives `[[0.25], [0.125]]`, with shape `(2, 1)` and dtype `float32`.
+
+</details>
+
+<details>
+<summary>Slides · What changes when you select row 1 with a slice?</summary>
+
+Both selections double the values 7 and 9. The slice `sizes[1:2]` preserves the row dimension, giving `[[14., 18.]]` with shape `(1, 2)`. The integer index `sizes[1]` gives `[14., 18.]` with shape `(2,)`.
+
+</details>
+
+## Exercise 00b
+
+<details>
+<summary>Starter · Which readings are above their own row’s average?</summary>
+
+The means of `[2, 8]` and `[10, 10]` are 5 and 10. Subtract the corresponding mean to get `[[-3, 3], [0, 0]]`. Only 8 was strictly above its row mean, so the mask is `[[False, True], [False, False]]`.
+
+</details>
+
+<details>
+<summary>Slides · Which cells are above the means of the two rows?</summary>
+
+The means of `[1, 4, 7]` and `[8, 8, 2]` are 4 and 6. Keeping the reduced axis gives the means shape `(2, 1)`. The resulting mask is `[[False, False, True], [True, True, False]]`.
+
+</details>
+
 ## Exercise 01
 
 <details>

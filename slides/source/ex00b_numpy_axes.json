@@ -1,0 +1,58 @@
+{
+  "title": "Axes, broadcasting and masks",
+  "slides": [
+    {
+      "title": "Which readings should we average together?",
+      "body": "A runner records three lap times on each of two days. Row 0 is Monday. Row 1 is Tuesday. Each column holds the same lap number on both days.",
+      "table": [
+        ["Day", "Lap 1", "Lap 2", "Lap 3"],
+        ["Monday", "60 s", "66 s", "63 s"],
+        ["Tuesday", "72 s", "66 s", "69 s"]
+      ],
+      "takeaway": "For the average lap time on Monday, use the three numbers in the Monday row. For the average first lap, use the two numbers in the first column."
+    },
+    {
+      "title": "An axis tells NumPy which index to vary",
+      "body": "In times[day, lap], the day index is axis 0 and the lap index is axis 1. Taking a mean along axis 1 varies the lap while holding the day fixed.",
+      "code": [
+        "times = np.array([[60., 66., 63.], [72., 66., 69.]])",
+        "print(times.mean(axis=1))  # [63. 69.]",
+        "print(times.mean(axis=0))  # [66. 66. 66.]"
+      ],
+      "takeaway": "The (2, 3) table gives two daily means or three lap means. After a reduction, the other axis still identifies each result."
+    },
+    {
+      "title": "Where does each correction apply?",
+      "body": "Monday's timer needs a 1-second correction and Tuesday's needs 2 seconds. Put one correction in each row of a (2, 1) column. NumPy applies that one value across all three columns. This is broadcasting.",
+      "code": [
+        "corrections = np.array([[1.], [2.]])",
+        "print(times + corrections)",
+        "# [[61. 67. 64.]",
+        "#  [74. 68. 71.]]"
+      ],
+      "takeaway": "NumPy matches shapes from the right. In (2, 3) and (2, 1), the row counts match, and a width of 1 can expand to 3. A reduction with keepdims=True retains the reduced axis at length 1."
+    },
+    {
+      "title": "A comparison gives one decision per cell",
+      "body": "Which laps took longer than 66 seconds? Comparing an array with a number produces another array of the same shape. Each entry is True or False. This Boolean array is a mask.",
+      "code": [
+        "late = times > 66",
+        "print(late)",
+        "# [[False False False]",
+        "#  [ True False  True]]",
+        "print(times[late])  # [72. 69.]"
+      ],
+      "takeaway": "The mask preserves the lap positions. Using it to select values collects the two matching times into a one-dimensional array."
+    },
+    {
+      "title": "Which readings exceed the day's own mean?",
+      "body": "A different log records three observations per day. Work through both days by hand.",
+      "table": [
+        ["Day", "Reading 1", "Reading 2", "Reading 3"],
+        ["First", "1", "4", "7"],
+        ["Second", "8", "8", "2"]
+      ],
+      "takeaway": "What are the two daily means? What shape keeps each mean in its own row? Write the Boolean mask for readings strictly above their day's mean."
+    }
+  ]
+}

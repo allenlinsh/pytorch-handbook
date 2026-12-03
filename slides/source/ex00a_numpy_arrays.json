@@ -1,0 +1,34 @@
+{
+  "title": "From Python lists to NumPy arrays",
+  "slides": [
+    {
+      "title": "What would twice the length look like?",
+      "body": "A board is 4 cm long and a second board is 7 cm long. You want the lengths of two boards cut twice as long. Try multiplying a Python list by 2.",
+      "code": ["lengths = [4, 7]", "print(lengths * 2)", "# [4, 7, 4, 7]", "", "import numpy as np", "print(np.array(lengths) * 2)", "# [ 8 14]"],
+      "takeaway": "Python repeated the list. NumPy multiplied each measurement by 2. This operation on every element is called elementwise multiplication."
+    },
+    {
+      "title": "How many boards fit in the table?",
+      "body": "Store one board per row. Each row gives its width and length, in that order. An array has a shape, which gives the size of each dimension in order.",
+      "code": ["sizes = np.array([[4, 7], [3, 8], [5, 6]],", "                 dtype=np.float32)", "print(sizes.shape)  # (3, 2)", "print(sizes.dtype)  # float32", "print(sizes[1, 0])  # 3.0"],
+      "takeaway": "The first axis counts three boards. The second counts two measurements per board. The dtype tells you each measurement is stored as a 32-bit floating-point number."
+    },
+    {
+      "title": "One board can still have a row",
+      "body": "Read the second board using an integer, then using a slice. Index 1 is the second row. The slice 1:2 starts at row 1 and stops before row 2.",
+      "table": [
+        ["Expression", "Values as a list", "Shape"],
+        ["sizes[1]", "[3.0, 8.0]", "(2,)"],
+        ["sizes[1:2]", "[[3.0, 8.0]]", "(1, 2)"],
+        ["sizes[:, 0]", "[4.0, 3.0, 5.0]", "(3,)"]
+      ],
+      "takeaway": "An integer index removes the axis it selects. A slice preserves it. The colon in sizes[:, 0] selects every board."
+    },
+    {
+      "title": "Does doubling a row change its shape?",
+      "body": "A new table contains three boards. Each width and length is in centimeters. Look at row 1. Predict the values and shape for each expression.",
+      "code": ["sizes = np.array([[3, 5], [7, 9], [11, 13]],", "                 dtype=np.float32)", "", "2 * sizes[1:2]", "2 * sizes[1]"],
+      "takeaway": "Which expression would you use if the next function expects a two-dimensional table? Open the slide answer for Exercise 00a in warmups.md."
+    }
+  ]
+}

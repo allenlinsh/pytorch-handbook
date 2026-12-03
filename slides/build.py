@@ -136,7 +136,7 @@ def draw_slide(canvas, slide, scale):
 def build(source):
     deck = json.loads(source.read_text(encoding="utf-8"))
     pages = deck["slides"]
-    number = source.stem[2:4]
+    number = source.stem.split("_", 1)[0].removeprefix("ex")
     starter = f"exercises/{source.stem}.py"
     label = f"Practice {number} / {deck['title']}"
     canvas = Canvas(str(HERE / source.with_suffix(".pdf").name), pagesize=(WIDTH, HEIGHT),

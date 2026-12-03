@@ -1,7 +1,7 @@
 [project]
 name = "pytorch-handbook"
 version = "0.1.0"
-description = "Three hands-on exercises in tensors, reductions, and training with PyTorch."
+description = "Practice NumPy arrays, PyTorch tensors, reductions, and model training."
 requires-python = ">=3.11"
 dependencies = [
     "torch>=2.9,<3",
@@ -11,6 +11,7 @@ dependencies = [
 [dependency-groups]
 dev = ["pytest>=8,<10"]
 notebooks = ["ipykernel>=6", "jupyterlab>=4,<5"]
+plots = ["matplotlib>=3.8,<4"]
 
 [tool.uv.sources]
 torch = [
