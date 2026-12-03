@@ -1,0 +1,60 @@
+{
+  "title": "Training a linear regressor",
+  "slides": [
+    {
+      "title": "How much should we add to a sensor reading?",
+      "body": "A sensor reads 8 and 12 degrees. A reference thermometer reads 11 and 13 at those same moments. Our model adds the same number b to every sensor reading. Start with b = 0.",
+      "table": [
+        ["Sensor", "Prediction", "Reference", "Squared error"],
+        ["8", "8 + 0 = 8", "11", "(8 - 11)² = 9"],
+        ["12", "12 + 0 = 12", "13", "(12 - 13)² = 1"]
+      ],
+      "takeaway": "The loss is the mean squared error across both readings. At b = 0, the loss is (9 + 1) / 2 = 5."
+    },
+    {
+      "title": "The gradient tells us which way to change b",
+      "body": "Increasing b raises both predictions. For one reading, the slope of squared error with respect to b is twice the signed error. Average the two slopes to get the gradient of the mean loss.",
+      "table": [
+        ["At b = 0", "Prediction minus reference", "Slope"],
+        ["First reading", "8 - 11 = -3", "2 × (-3) = -6"],
+        ["Second reading", "12 - 13 = -1", "2 × (-1) = -2"],
+        ["Batch mean", "(-3 - 1) / 2 = -2", "(-6 - 2) / 2 = -4"]
+      ],
+      "takeaway": "The negative gradient means a small increase in b lowers the loss. With learning rate 0.25, SGD sets b to 0 - 0.25 × (-4) = 1."
+    },
+    {
+      "title": "PyTorch can compute that slope for us",
+      "body": "Set requires_grad=True on the number you want to learn. PyTorch records how the loss depends on it. Calling backward() on that loss computes the gradient and stores it in b.grad.",
+      "code": [
+        "sensor = torch.tensor([8., 12.])",
+        "target = torch.tensor([11., 13.])",
+        "b = torch.tensor(0., requires_grad=True)",
+        "loss = ((sensor + b - target) ** 2).mean()",
+        "loss.backward()",
+        "print(loss.item(), b.grad.item())  # 5.0, -4.0"
+      ],
+      "takeaway": "loss.item() gives you a Python number to record. Keep the loss tensor itself for backward()."
+    },
+    {
+      "title": "Each update starts from the current model",
+      "body": "An SGD optimizer holds the parameters it can change. For the sensor offset, pass [b]. For nn.Linear, model.parameters() supplies the weights and bias. Calling model(features) returns one prediction per row when the layer has one output.",
+      "table": [
+        ["Operation", "What changes"],
+        ["optimizer.zero_grad()", "Clears gradients left over from an earlier update."],
+        ["loss.backward()", "Adds gradients from the current predictions."],
+        ["optimizer.step()", "Updates the parameters using those gradients."]
+      ],
+      "takeaway": "After step(), compute new predictions and a new loss. For b = 1 the predictions are 9 and 13, so the next loss is (4 + 0) / 2 = 2."
+    },
+    {
+      "title": "What if the previous gradient is still there?",
+      "body": "The first update changed b from 0 to 1. At b = 1 the errors are -2 and 0. The new mean gradient is (-4 + 0) / 2 = -2. The learning rate is still 0.25.",
+      "table": [
+        ["Second update", "Stored gradient before backward()", "New contribution"],
+        ["Gradients cleared", "0 or absent", "-2"],
+        ["Previous gradient retained", "-4", "-2"]
+      ],
+      "takeaway": "Predict the next value of b in each row. Which run used only the current batch's gradient?"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "Select one score per token",
+  "slides": [
+    {
+      "title": "One column per possible token",
+      "body": "Suppose a model scores three words for the next position in a sentence. Give each word an integer ID. That ID tells you which column holds the word's score.",
+      "table": [
+        ["Word", "Column (token ID)", "Score"],
+        ["sun", "0", "2.5"],
+        ["rain", "1", "0.5"],
+        ["fog", "2", "8.0"]
+      ],
+      "takeaway": "The observed word was rain. Its score is 0.5, even though the model gave fog a higher score."
+    },
+    {
+      "title": "Each position has its own score row",
+      "body": "Store two positions from one sentence in a tensor. A tensor holds numbers arranged along axes. Here the first axis selects a position and the second selects a word.",
+      "code": [
+        "import torch",
+        "",
+        "rows = torch.tensor([[2.5, 0.5, 8.0],",
+        "                     [6.0, 7.5, 1.0]])",
+        "print(rows.shape)     # torch.Size([2, 3])",
+        "print(rows[1, 0])     # tensor(6.)"
+      ],
+      "takeaway": "Position 1 has its own score for sun, 6.0. Looking up column 0 in position 0 would give 2.5 instead."
+    },
+    {
+      "title": "Pair each row with its column",
+      "body": "The observed words were rain and sun. Rain has ID 1 at position 0. Sun has ID 0 at position 1. In PyTorch you can pair a list of row indices with a list of column indices.",
+      "code": [
+        "positions = torch.tensor([0, 1])",
+        "word_ids = torch.tensor([1, 0])",
+        "print(rows[positions, word_ids])",
+        "# tensor([0.5000, 6.0000])"
+      ],
+      "takeaway": "The two lookups are rows[0, 1] and rows[1, 0]. Each one yields a single score."
+    },
+    {
+      "title": "Add a sentence axis",
+      "body": "Two sentences, each with two positions, fit in one tensor of shape (2, 2, 3). The coordinates now identify a sentence, a position and a word. Read each ID within its own sentence.",
+      "table": [
+        ["Sentence", "Position", "Scores for sun, rain, fog", "Observed ID"],
+        ["0", "0", "2.5, 0.5, 8.0", "1"],
+        ["0", "1", "6.0, 7.5, 1.0", "0"],
+        ["1", "0", "4.5, 3.0, 6.5", "0"],
+        ["1", "1", "5.0, 8.5, 3.5", "1"]
+      ],
+      "takeaway": "Read sentence 1, position 0. ID 0 selects 4.5. The same ID selected 6.0 in the previous row."
+    },
+    {
+      "title": "What shape survives the lookup?",
+      "body": "This batch holds two sentences with one position each. The same word occurred in both sentences. Use the IDs in the table to predict the two selected scores and the shape of the result.",
+      "table": [
+        ["Sentence", "Position", "Scores for sun, rain, fog", "Observed ID"],
+        ["0", "0", "6.0, 7.0, 3.0", "2"],
+        ["1", "0", "1.0, 5.0, 2.0", "2"]
+      ],
+      "takeaway": "Write down the result. Check your answer in warmups.md under Exercise 01, slide question."
+    }
+  ]
+}

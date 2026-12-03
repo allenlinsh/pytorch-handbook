@@ -1,0 +1,56 @@
+{
+  "title": "Averaging sequences of different lengths",
+  "slides": [
+    {
+      "title": "Which cells contain a measurement?",
+      "body": "Two sensors record delays in milliseconds. One records three readings. The other records one. A tensor needs the same number of columns in each row, so the unused cells hold zeros. A second tensor, called a mask, marks each real reading as True.",
+      "table": [
+        ["Sensor", "Stored delays", "Mask"],
+        ["A", "[0, 6, 12]", "[True, True, True]"],
+        ["B", "[14, 0, 0]", "[True, False, False]"]
+      ],
+      "takeaway": "A measured a delay of zero. Its first cell counts. B's two unused cells do not count."
+    },
+    {
+      "title": "What is the average delay per reading?",
+      "body": "Imagine listing every recorded delay on its own line. There are four lines. The sensor with three readings contributes three terms to the total.",
+      "table": [
+        ["Recorded delays", "Total delay", "Number of readings"],
+        ["0, 6, 12, 14", "32 ms", "4"]
+      ],
+      "takeaway": "The average reading is 32 / 4 = 8 ms. Dividing by all six tensor cells would count two readings that never happened."
+    },
+    {
+      "title": "What is the average of the sensor means?",
+      "body": "Suppose each sensor gets equal weight. First calculate one mean per sensor. Then average those two numbers.",
+      "table": [
+        ["Sensor", "Calculation", "Mean delay"],
+        ["A", "(0 + 6 + 12) / 3", "6 ms"],
+        ["B", "14 / 1", "14 ms"]
+      ],
+      "takeaway": "The average sensor mean is (6 + 14) / 2 = 10 ms. B supplies half the weight here and one quarter when we average individual readings."
+    },
+    {
+      "title": "Count the readings in each row",
+      "body": "For a tensor with shape (sensors, readings), dim=1 runs across the readings in each row. When you sum a Boolean mask, each True counts as one.",
+      "code": [
+        "valid = torch.tensor([[True, True, True],",
+        "                      [True, False, False]])",
+        "print(valid.sum(dim=1))   # tensor([3, 1])",
+        "print(valid.sum())        # tensor(4)"
+      ],
+      "takeaway": "A sensor with zero valid readings supplies no sensor mean. Skip that row. If no sensor reported any readings, this exercise defines both results as zero."
+    },
+    {
+      "title": "Try a batch with an empty row",
+      "body": "These three sensors report their delays in the same batch. The dashes mark cells where the mask is False.",
+      "table": [
+        ["Sensor", "First reading", "Second reading"],
+        ["A", "3 ms", "9 ms"],
+        ["B", "15 ms", "–"],
+        ["C", "–", "–"]
+      ],
+      "takeaway": "What is the mean per reading? What is the mean per reporting sensor? Write down the denominator for each."
+    }
+  ]
+}

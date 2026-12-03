@@ -1,0 +1,28 @@
+[project]
+name = "pytorch-handbook"
+version = "0.1.0"
+description = "Three hands-on exercises in tensors, reductions, and training with PyTorch."
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.9,<3",
+    "numpy>=1.25",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+notebooks = ["ipykernel>=6", "jupyterlab>=4,<5"]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-x"
