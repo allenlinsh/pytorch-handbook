@@ -1,0 +1,59 @@
+{
+  "title": "From scores to class probabilities",
+  "slides": [
+    {
+      "title": "How often should each color appear?",
+      "body": "A sensor classifies a light as red, green, or blue. A model gives those colors weights of 1, 2, and 5. Imagine eight equally likely tickets with a color on each. Allocate the tickets in proportion to the weights.",
+      "table": [
+        ["Color", "Tickets", "Probability"],
+        ["Red", "1", "1/8 = 0.125"],
+        ["Green", "2", "2/8 = 0.25"],
+        ["Blue", "5", "5/8 = 0.625"]
+      ],
+      "takeaway": "Each draw returns one color. Its probabilities sum to one. Blue has the largest weight, but a red draw is still possible."
+    },
+    {
+      "title": "A model can output any real score",
+      "body": "These scores are called logits. To get a positive weight, exponentiate a logit. Dividing by the sum of the weights gives the class probability. Applying these two operations is called softmax.",
+      "table": [
+        ["Logit", "Weight after exp", "Probability"],
+        ["0", "1", "1/8"],
+        ["ln(2)", "2", "2/8"],
+        ["ln(5)", "5", "5/8"]
+      ],
+      "takeaway": "Adding the same number c to every logit multiplies every weight by exp(c). That factor cancels when you divide each weight by their sum."
+    },
+    {
+      "title": "How much probability did green receive?",
+      "body": "The sensor reports green, class 1. The model assigned green a probability of 0.25. We can also record its natural logarithm, ln(0.25), about -1.386. A probability closer to one gives a log probability closer to zero.",
+      "code": [
+        "import torch",
+        "scores = torch.tensor([1., 2., 5.]).log()",
+        "log_probs = scores.log_softmax(dim=0)",
+        "print(log_probs[1].exp().item())  # about 0.25"
+      ],
+      "takeaway": "This example has one row of scores. With several examples, each one needs its own total. Which dimension holds the classes in your batch?"
+    },
+    {
+      "title": "A tiny probability still has a useful logarithm",
+      "body": "Suppose two logits are 0 and -900. In float32, exp(-900) rounds to zero. Taking a logarithm after that rounding loses the difference between this class and an even less likely one.",
+      "table": [
+        ["Quantity for the second class", "Float32 value"],
+        ["softmax followed by log", "-infinity"],
+        ["log_softmax", "about -900"]
+      ],
+      "takeaway": "log_softmax works in log space and avoids that intermediate zero. Use the result when scoring an observation; use probabilities when drawing a class."
+    },
+    {
+      "title": "Could someone repeat your draw?",
+      "body": "A second model gives red, green, and blue weights of 2, 1, and 1. It receives the logarithms of those weights as its scores. Add 1,000 to every score. Then record a blue observation.",
+      "table": [
+        ["Given", "Predict"],
+        ["Common offset of 1,000", "What are the three probabilities now?"],
+        ["Blue was observed", "Which log probability do you record?"],
+        ["Two fresh CPU generators with the same seed", "If the inputs, calls and environment match, do the draws repeat?"]
+      ],
+      "takeaway": "A generator stores the state used for the next draw. Consecutive calls advance that state. A fresh generator with the same seed starts the sequence again."
+    }
+  ]
+}

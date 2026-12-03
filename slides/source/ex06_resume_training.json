@@ -1,0 +1,103 @@
+{
+  "title": "Resume a training run",
+  "slides": [
+    {
+      "title": "Will the next update match?",
+      "body": "A model predicts a measurement from one number. You save the model after training on batch 0. You give the original model and the restored model the same input. Both predict 7. Will they still agree after training on batch 1?",
+      "table": [
+        [
+          "What to compare",
+          "What the comparison checks"
+        ],
+        [
+          "Prediction before the update",
+          "The two models currently give the same answer for this input."
+        ],
+        [
+          "Batch used for the update",
+          "Both runs train on the same observations."
+        ],
+        [
+          "Weight after the update",
+          "Both runs applied the same change to this weight."
+        ]
+      ],
+      "takeaway": "Matching predictions before an update leaves one question open. Does the optimizer remember anything from earlier steps?"
+    },
+    {
+      "title": "Momentum carries part of the previous update",
+      "body": "SGD with momentum keeps a buffer for each trainable parameter. Here the buffer was 6, the new gradient is 2, and the momentum is 0.5. The optimizer subtracts the new buffer times the learning rate from the weight.",
+      "table": [
+        [
+          "Starting weight 4",
+          "New buffer",
+          "New weight at learning rate 0.25"
+        ],
+        [
+          "Restored optimizer",
+          "0.5 × 6 + 2 = 5",
+          "4 − 0.25 × 5 = 2.75"
+        ],
+        [
+          "Fresh optimizer",
+          "2",
+          "4 − 0.25 × 2 = 3.5"
+        ]
+      ],
+      "takeaway": "The two models had the same weight and saw the same gradient. Restoring the buffer changed the next weight update."
+    },
+    {
+      "title": "What belongs in the file?",
+      "body": "A state dictionary contains the values PyTorch needs to load back into a model or optimizer. The training loop also has to remember where it stopped.",
+      "table": [
+        [
+          "Saved item",
+          "What it restores in this run"
+        ],
+        [
+          "model.state_dict()",
+          "The weight and bias that determine the current predictions."
+        ],
+        [
+          "optimizer.state_dict()",
+          "SGD settings and the momentum buffers already accumulated."
+        ],
+        [
+          "Next batch index",
+          "Which item in the fixed sequence of batches to read next."
+        ]
+      ],
+      "takeaway": "Save just after an update finishes. For example, after training on batches 0, 1 and 2, the next batch index is 3."
+    },
+    {
+      "title": "A name in memory can still refer to a live tensor",
+      "body": "Suppose the model's only weight is 3. Keep its state dictionary in a variable. Then change the model weight to 8. The dictionary still refers to the model's tensor storage.",
+      "code": [
+        "saved = model.state_dict()",
+        "with torch.no_grad():",
+        "    model.weight.fill_(8)",
+        "print(saved['weight'].item())  # 8"
+      ],
+      "takeaway": "Writing the state to a file before the change captures the value 3. To keep a separate copy in memory instead, deep-copy the state dictionary."
+    },
+    {
+      "title": "Predict the first step after restart",
+      "body": "Batch 0 is complete. The saved weight is 5 and its momentum buffer is −2. The next batch gives gradient 2. Use momentum 0.5 and learning rate 0.25. Assume plain SGD with momentum and zero dampening.",
+      "table": [
+        [
+          "Restart",
+          "What you know before the update"
+        ],
+        [
+          "Full checkpoint",
+          "The previous buffer contributes 0.5 × (−2) to the new buffer."
+        ],
+        [
+          "Weights only",
+          "A fresh SGD optimizer uses the new gradient as its first buffer."
+        ]
+      ],
+      "takeaway": "Which batch index should you load? Compute the next buffer and weight for each restart. Could a comparison made before this update distinguish them?"
+    }
+  ]
+}

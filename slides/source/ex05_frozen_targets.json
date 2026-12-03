@@ -1,0 +1,59 @@
+{
+  "title": "Learn from saved predictions",
+  "slides": [
+    {
+      "title": "Which reading should change?",
+      "body": "An old sensor predicts 10 when the input is 5. A new sensor predicts 5. We want the new sensor to match the recorded 10. Save that reading before fitting the new sensor.",
+      "table": [
+        ["Quantity", "Initial value", "During training"],
+        ["Old reading", "10", "Fixed target for this input"],
+        ["New prediction", "5", "Changes as we adjust the new sensor"]
+      ],
+      "takeaway": "If we adjust both sensors, their predictions could meet at 7.5. That would still miss the recorded 10."
+    },
+    {
+      "title": "Give PyTorch a parameter to learn",
+      "body": "Suppose a sensor needs one adjustable offset. A module groups the prediction rule and its trainable values. Setting an nn.Parameter on the module registers that value with model.parameters().",
+      "code": [
+        "class Offset(nn.Module):",
+        "    def __init__(self):",
+        "        super().__init__()",
+        "        self.offset = nn.Parameter(torch.tensor(0.0))",
+        "",
+        "    def forward(self, x):",
+        "        return x + self.offset"
+      ],
+      "takeaway": "Call model(x) to run forward. An optimizer built from model.parameters() can now update the offset."
+    },
+    {
+      "title": "A saved reading has two requirements",
+      "body": "The loss should send gradients only to the new sensor. The recorded value should also survive an edit to its original tensor. These are two separate properties.",
+      "table": [
+        ["Starting from a differentiable tensor t", "Gradient flows back to t?", "Shares memory with t?"],
+        ["t.clone()", "Yes", "No"],
+        ["t.detach()", "No", "Yes"]
+      ],
+      "takeaway": "If the original tensor changes in place, a detached view sees the edit. A separate copy retains the earlier value."
+    },
+    {
+      "title": "Check a gradient by changing one weight",
+      "body": "A new sensor predicts 3w for an input of 3. Its old reading is 9. Near w = 2, raise and lower w by 0.1. Compute both losses against the same 9.",
+      "table": [
+        ["Weight", "Prediction", "Squared error"],
+        ["1.9", "5.7", "10.89"],
+        ["2.1", "6.3", "7.29"]
+      ],
+      "takeaway": "The measured slope is (7.29 − 10.89) / 0.2 = −18. Increasing the weight a little reduces the error."
+    },
+    {
+      "title": "Will a larger weight reduce the error?",
+      "body": "This sensor predicts 2w. The old reading is 4 and the current weight is 1. Compare the two neighboring losses to predict what backward() should report.",
+      "table": [
+        ["Weight", "Prediction", "Squared error"],
+        ["0.9", "1.8", "4.84"],
+        ["1.1", "2.2", "3.24"]
+      ],
+      "takeaway": "Estimate the slope using (loss at higher weight − loss at lower weight) / change in weight. Which model should receive this gradient?"
+    }
+  ]
+}
