@@ -133,46 +133,101 @@ def draw_slide(canvas, slide, scale):
         note.drawOn(canvas, MARGIN + 17, 32)
 
 
-def build(source):
-    deck = json.loads(source.read_text(encoding="utf-8"))
-    pages = deck["slides"]
-    number = source.stem.split("_", 1)[0].removeprefix("ex")
-    starter = f"exercises/{source.stem}.py"
-    label = f"Practice {number} / {deck['title']}"
-    canvas = Canvas(str(HERE / source.with_suffix(".pdf").name), pagesize=(WIDTH, HEIGHT),
-                    invariant=True, pageCompression=True)
-    canvas.setTitle(label)
-    canvas.setAuthor("PyTorch handbook")
-    for i, slide in enumerate(pages, 1):
+def draw_header(canvas, label, starter_url, page, total):
+    if label:
         canvas.setFillColor(BLUE)
         canvas.setFont("VeraBold", 11)
         canvas.drawString(MARGIN, 495.5, label)
         right = MARGIN + pdfmetrics.stringWidth(label, "VeraBold", 11)
-        canvas.linkURL(f"{REPO}/{starter}",
-                       (MARGIN, 492, right, 508), thickness=0)
-        if i == len(pages):
-            # The relative link works in readers that allow neighboring files.
-            for x, caption, url in [
-                (665, "Local answers", "../warmups.md"),
-                (766, "GitHub answers", f"{REPO}/warmups.md#exercise-{number}"),
-            ]:
-                canvas.setFont("Vera", 11)
-                canvas.drawString(x, 495.5, caption)
-                end = x + pdfmetrics.stringWidth(caption, "Vera", 11)
-                canvas.linkURL(url, (x, 492, end, 508), thickness=0)
-        canvas.setFillColor(MUTED)
+        canvas.linkURL(starter_url, (MARGIN, 492, right, 508), thickness=0)
+    canvas.setFillColor(MUTED)
+    canvas.setFont("Vera", 11)
+    canvas.drawRightString(WIDTH - MARGIN, 495.5, f"{page} / {total}")
+    rule(canvas, MARGIN, 482, COLUMN)
+
+
+def divider_heading(title):
+    size = 44
+    font = "VeraBold"
+    if "\n" not in title and pdfmetrics.stringWidth(title, font, size) > COLUMN:
+        words = title.split()
+        breaks = [(" ".join(words[:i]), " ".join(words[i:])) for i in range(1, len(words))]
+        if breaks:
+            lines = min(breaks, key=lambda pair: max(pdfmetrics.stringWidth(line, font, size)
+                                                     for line in pair))
+            if all(pdfmetrics.stringWidth(line, font, size) <= COLUMN for line in lines):
+                title = "\n".join(lines)
+    return paragraph(title, COLUMN, size, font, spacing=1.12)
+
+
+def draw_divider(canvas, kicker, title, subtitle, *, label, starter_url, page, total):
+    canvas.setFillColor(PALE)
+    canvas.rect(0, 0, WIDTH, HEIGHT, fill=1, stroke=0)
+    draw_header(canvas, label, starter_url, page, total)
+    caption = paragraph(kicker, COLUMN, 15, "VeraBold", BLUE)
+    caption_bottom = draw_text(canvas, caption, MARGIN, 330)
+    if page == 1:
+        right = MARGIN + pdfmetrics.stringWidth(kicker, "VeraBold", 15)
+        canvas.linkURL(starter_url, (MARGIN, caption_bottom, right, 330), thickness=0)
+    bottom = draw_text(canvas, divider_heading(title), MARGIN, 296)
+    if subtitle:
+        description = paragraph(subtitle, COLUMN, 20, color=MUTED)
+        bottom = draw_text(canvas, description, MARGIN, bottom - 22)
+    if bottom < 32:
+        raise DoesNotFit(f"Section heading extends below the page: {title}")
+
+
+def draw_answers(canvas, number):
+    # The relative link works in readers that allow neighboring files.
+    for x, caption, url in [
+        (665, "Local answers", "../warmups.md"),
+        (766, "GitHub answers", f"{REPO}/warmups.md#exercise-{number}"),
+    ]:
+        canvas.setFillColor(BLUE)
         canvas.setFont("Vera", 11)
-        canvas.drawRightString(WIDTH - MARGIN, 495.5, f"{i} / {len(pages)}")
-        rule(canvas, MARGIN, 482, COLUMN)
-        for scale in (1, 0.96, 0.92, 0.88, 0.84):
-            try:
-                draw_slide(None, slide, scale)
-            except DoesNotFit:
-                if scale == 0.84:
-                    raise
-                continue
-            draw_slide(canvas, slide, scale)
-            break
+        canvas.drawString(x, 495.5, caption)
+        end = x + pdfmetrics.stringWidth(caption, "Vera", 11)
+        canvas.linkURL(url, (x, 492, end, 508), thickness=0)
+
+
+def draw_content(canvas, slide):
+    for scale in (1, 0.96, 0.92, 0.88, 0.84):
+        try:
+            draw_slide(None, slide, scale)
+        except DoesNotFit:
+            if scale == 0.84:
+                raise
+            continue
+        draw_slide(canvas, slide, scale)
+        return
+
+
+def build(source):
+    deck = json.loads(source.read_text(encoding="utf-8"))
+    pages = deck["slides"]
+    number = source.stem.split("_", 1)[0].removeprefix("ex")
+    practice = f"Practice {number}"
+    starter_url = f"{REPO}/exercises/{source.stem}.py"
+    label = f"{practice} / {deck['title']}"
+    canvas = Canvas(str(HERE / source.with_suffix(".pdf").name), pagesize=(WIDTH, HEIGHT),
+                    invariant=True, pageCompression=True)
+    canvas.setTitle(label)
+    canvas.setAuthor("PyTorch handbook")
+    total = len(pages) + 1
+    draw_divider(canvas, practice, deck["title"], deck.get("subtitle"),
+                 label=None, starter_url=starter_url, page=1, total=total)
+    canvas.showPage()
+    section = 1
+    for page, slide in enumerate(pages, 2):
+        if "section" in slide:
+            section += 1
+            draw_divider(canvas, f"Section {section}", slide["section"], slide.get("subtitle"),
+                         label=label, starter_url=starter_url, page=page, total=total)
+        else:
+            draw_header(canvas, label, starter_url, page, total)
+            draw_content(canvas, slide)
+        if page == total:
+            draw_answers(canvas, number)
         canvas.showPage()
     canvas.save()
 

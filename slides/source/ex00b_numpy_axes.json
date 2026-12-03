@@ -1,5 +1,6 @@
 {
   "title": "Axes, broadcasting and masks",
+  "subtitle": "How can you compare each lap time with that day's average?",
   "slides": [
     {
       "title": "Which readings should we average together?",
@@ -20,6 +21,10 @@
         "print(times.mean(axis=0))  # [66. 66. 66.]"
       ],
       "takeaway": "The (2, 3) table gives two daily means or three lap means. After a reduction, the other axis still identifies each result."
+    },
+    {
+      "section": "Comparing laps within each day",
+      "subtitle": "How can one value per day apply to every lap in its row?"
     },
     {
       "title": "Where does each correction apply?",

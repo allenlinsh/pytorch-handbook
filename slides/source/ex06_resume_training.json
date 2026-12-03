@@ -1,5 +1,6 @@
 {
   "title": "Resume a training run",
+  "subtitle": "Two models agree just after a restart. Will they still agree after one more update?",
   "slides": [
     {
       "title": "Will the next update match?",
@@ -45,6 +46,10 @@
         ]
       ],
       "takeaway": "The two models had the same weight and saw the same gradient. Restoring the buffer changed the next weight update."
+    },
+    {
+      "section": "Saving a checkpoint",
+      "subtitle": "Which values must survive a restart for the next update to match?"
     },
     {
       "title": "What belongs in the file?",

@@ -1,5 +1,6 @@
 {
   "title": "Training a linear regressor",
+  "subtitle": "A sensor reads too low. How can a model learn how much to add?",
   "slides": [
     {
       "title": "How much should we add to a sensor reading?",
@@ -21,6 +22,10 @@
         ["Batch mean", "(-3 - 1) / 2 = -2", "(-6 - 2) / 2 = -4"]
       ],
       "takeaway": "The negative gradient means a small increase in b lowers the loss. With learning rate 0.25, SGD sets b to 0 - 0.25 × (-4) = 1."
+    },
+    {
+      "section": "Updating the model in PyTorch",
+      "subtitle": "How does PyTorch use the error in the current readings to update the offset?"
     },
     {
       "title": "PyTorch can compute that slope for us",

@@ -1,5 +1,6 @@
 {
   "title": "Select one score per token",
+  "subtitle": "Which score belongs to the word that appeared at each position?",
   "slides": [
     {
       "title": "One column per possible token",

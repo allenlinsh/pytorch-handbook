@@ -1,5 +1,6 @@
 {
   "title": "From scores to class probabilities",
+  "subtitle": "A model scores three colors. How often should it draw each one?",
   "slides": [
     {
       "title": "How often should each color appear?",
@@ -22,6 +23,10 @@
         ["ln(5)", "5", "5/8"]
       ],
       "takeaway": "Adding the same number c to every logit multiplies every weight by exp(c). That factor cancels when you divide each weight by their sum."
+    },
+    {
+      "section": "Scoring an observed color",
+      "subtitle": "The sensor reported green. How likely was that result according to the model?"
     },
     {
       "title": "How much probability did green receive?",

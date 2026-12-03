@@ -1,5 +1,6 @@
 {
   "title": "From Python lists to NumPy arrays",
+  "subtitle": "How do you select one board from a table and double its measurements?",
   "slides": [
     {
       "title": "What would twice the length look like?",

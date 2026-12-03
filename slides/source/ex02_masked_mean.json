@@ -1,5 +1,6 @@
 {
   "title": "Averaging sequences of different lengths",
+  "subtitle": "One sensor reports three readings. Another reports one. What gets equal weight?",
   "slides": [
     {
       "title": "Which cells contain a measurement?",

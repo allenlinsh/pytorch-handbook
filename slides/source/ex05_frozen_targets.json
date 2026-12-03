@@ -1,5 +1,6 @@
 {
   "title": "Learn from saved predictions",
+  "subtitle": "How can a new sensor learn to match a reading saved from an older sensor?",
   "slides": [
     {
       "title": "Which reading should change?",
@@ -34,6 +35,10 @@
         ["t.detach()", "No", "Yes"]
       ],
       "takeaway": "If the original tensor changes in place, a detached view sees the edit. A separate copy retains the earlier value."
+    },
+    {
+      "section": "Checking the gradient",
+      "subtitle": "If you change one weight a little, how much does the error change?"
     },
     {
       "title": "Check a gradient by changing one weight",
